@@ -11,7 +11,7 @@ linear_extrude(1)
 
 ![Four yellow plates with green letters: each text fills its plate, in two to four lines](examples/plates.png)
 
-It needs OpenSCAD 2026.11 or newer. Older editions have no `textmetrics()`, the function that says how large a text will be.
+It needs OpenSCAD 2026.11 or newer. Older editions lack `textmetrics()`, the function that says how large a text will be, or have it only as an experiment.
 
 ## Install
 
@@ -23,20 +23,21 @@ Draws the text inside the box that goes from `[0, 0]` to `box`. The result is fl
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `text` | | the words. `"\n"` always starts a new line |
+| `text` | | the words. `"\n"` always starts a new line, `"\n\n"` leaves one empty |
 | `box` | | `[width, height]` |
 | `font` | the font of OpenSCAD | as in `text()` |
 | `max_size` | none | no letters larger than this, so short words don't get huge |
-| `max_lines` | none | no more lines than this |
+| `max_lines` | none | no more lines than this, unless the `"\n"` in the text ask for more |
 | `halign` | `"center"` | `"left"`, `"center"` or `"right"` |
 | `valign` | `"center"` | `"top"`, `"center"` or `"bottom"` |
 | `line_spacing` | `1` | 1 is the distance the font asks for |
 | `center` | `false` | `true` puts the middle of the box on `[0, 0]` |
-| `spacing`, `direction`, `language`, `script` | | as in `text()` |
+| `spacing`, `language`, `script` | | as in `text()` |
+| `direction` | from the text | `"ltr"` or `"rtl"`. Text from top to bottom is not supported |
 
 The box is filled by the letters themselves. Room above an "a" or below a word without a "g" does not count, so the text sits in the middle for the eye.
 
-Chinese and Japanese have no spaces: there a line can end after each sign, but none begins with a full stop or a closing bracket.
+Chinese and Japanese have no spaces: there a line can end after each sign, but none begins with a full stop or a closing bracket. In a long word you can allow a break with `"\u200B"`: `"Donaudampf\u200Bschifffahrt"`. No hyphen is added.
 
 ## text_box_fit(text, box, …)
 
@@ -66,12 +67,12 @@ for (i = [0:2]) translate([0, i * 15]) text_box(words[i], [40, 12], max_size = s
 - The size also depends on the font. Name one with `font`, or the same file can look different on another computer.
 - Small letters may be too thin for your printer. `echo(text_box_fit(…).size)` tells you before you print.
 - It fills the lines from the top and tries each width at which that gives different lines. Against all possible ways to break 10 texts in 6 boxes and 2 fonts, it found the largest letters in 115 of 120 cases. In the other 5 they are up to 6 percent smaller, because the largest would need lines like "Do / not feed the printer / after midnight".
-- A word is never cut. A long one sets the size for all.
-- 20 words take a moment, 150 words about a second.
+- A word is never cut by itself. A long one sets the size for all.
+- A label takes a moment. 400 words took 2 seconds on a MacBook with an M3 Pro.
 
 ## Tests
 
-GitHub runs them on each push in OpenSCAD 2026.11-RC1: the answers of the function, the comparison above, and the outline of 162 drawn texts, which has to stay inside its box and touch it.
+GitHub runs them on each push in OpenSCAD 2026.11-RC1: the answers of the function, the comparison above, the example with its sliders at their ends, and the outline of 162 drawn texts, which has to stay inside its box and touch it. The fonts there have no Chinese or Japanese letters: for these only the places of the breaks are tested.
 
 ```bash
 node tests/run.mjs path/to/openscad.js path/to/liberation-fonts

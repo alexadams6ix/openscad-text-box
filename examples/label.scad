@@ -11,24 +11,29 @@ corner = 3;       // [0:0.5:20]
 font = "Liberation Sans:style=Bold";
 max_size = 14;    // [2:0.5:100]
 
+room = [width, height] - 2 * [margin, margin];
+floor = min(0.4, thickness / 2);   // stays under letters that are cut into the plate
+
 module plate() {
+    round = min(corner, min(width, height) / 2 - 0.01);
     linear_extrude(thickness)
-        offset(corner, $fn = 48) offset(-corner) square([width, height]);
+        offset(round, $fn = 48) offset(-round) square([width, height]);
 }
 
 module letters(depth) {
-    linear_extrude(depth)
-        translate([margin, margin])
-            text_box(words, [width - 2 * margin, height - 2 * margin], font = font, max_size = max_size);
+    if (min(room) > 0)
+        linear_extrude(depth)
+            translate([margin, margin])
+                text_box(words, room, font = font, max_size = max_size);
 }
 
 // A value below 0 cuts the letters into the plate.
-if (raised >= 0) {
-    plate();
-    translate([0, 0, thickness]) letters(max(raised, 0.01));
-} else {
+if (raised < 0) {
     difference() {
         plate();
-        translate([0, 0, thickness + raised]) letters(1 - raised);
+        translate([0, 0, max(floor, thickness + raised)]) letters(thickness);
     }
+} else {
+    plate();
+    if (raised > 0) translate([0, 0, thickness]) letters(raised);
 }
