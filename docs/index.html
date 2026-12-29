@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>text_box: text that fills its box in OpenSCAD</title>
+<meta name="description" content="An OpenSCAD library for labels, signs and name plates. It breaks the lines where that gives the biggest letters. Type your words, drag the plate to its size and copy the code.">
+<link rel="canonical" href="https://imagera.ai/labs/openscad-text-box">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://imagera.ai/labs/openscad-text-box">
+<meta property="og:title" content="text_box: text that fills its box in OpenSCAD">
+<meta property="og:description" content="Type your words, drag the plate to its size and copy the code. The lines break where that gives the biggest letters.">
+<meta property="og:image" content="https://cdn.imagera.ai/samples/labs/openscad-text-box/862273573140.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/LiberationSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+	<h1>Text that fills its box, in OpenSCAD</h1>
+	<p class="lead"><code>text_box</code> is a small library for labels, signs and name plates. You give it the words and the size of the box, and it breaks the lines where that gives the biggest letters. Pull the corner of the plate to see it work.</p>
+</header>
+
+<div class="bench">
+	<div class="stage" id="stage">
+		<svg id="plate" role="img" aria-labelledby="says"></svg>
+		<button id="corner" type="button" aria-label="Size of the box. Drag, or use the arrow keys."></button>
+	</div>
+	<div class="ask">
+		<div class="field"><label for="words">Words</label><textarea id="words" rows="3" maxlength="240" spellcheck="false">Do not feed the printer after midnight</textarea></div>
+		<div class="field"><label for="wide">Width in mm</label><input id="wide" type="number" inputmode="numeric" min="5" max="400" value="80"></div>
+		<div class="field"><label for="high">Height in mm</label><input id="high" type="number" inputmode="numeric" min="5" max="400" value="30"></div>
+		<div class="field row"><span id="aligned">Align</span><div class="keys" id="sides" role="group" aria-labelledby="aligned"><button type="button" data-side="left" aria-pressed="false">Left</button><button type="button" data-side="center" aria-pressed="true">Center</button><button type="button" data-side="right" aria-pressed="false">Right</button></div></div>
+		<div class="field row"><span id="examples">Or take one of these</span><div class="keys" id="tries" role="group" aria-labelledby="examples"><button type="button" data-box="62,34" data-words="Screws M3 x 12">Screws</button><button type="button" data-box="30,34" data-words="PLA dark green 1.75 mm">Spool</button><button type="button" data-box="24,84" data-words="Basil Mint Thyme Sage">Herbs</button><button type="button" data-box="120,28" data-words="Please ring twice, the bell is shy">Door</button></div></div>
+	</div>
+	<div class="code">
+		<p id="says" aria-live="polite"></p>
+		<pre id="code" tabindex="0"></pre>
+		<button id="mark" type="button">Select the code</button>
+	</div>
+</div>
+
+<div class="notes">
+	<section>
+		<h2>Install</h2>
+		<p>Take <a href="https://github.com/alexadams6ix/openscad-text-box/blob/main/text_box.scad">text_box.scad</a> from GitHub and put it beside your own file, or into <a href="https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Libraries#Library_locations">your library folder</a>. It’s one file without other libraries.</p>
+		<p>It needs OpenSCAD 2026.11 or newer. Older editions lack <code>textmetrics()</code>, the function that says how large a text will be, or have it only as an experiment.</p>
+	</section>
+	<section>
+		<h2>The same letters on every label</h2>
+		<p>Three drawers with three sizes of letters look restless. <code>text_box_fit</code> draws nothing and tells you the size, so all of them can take the smallest one.</p>
+		<svg id="drawers" role="img" aria-label="Three drawer labels: Salt, Black pepper, Bay leaves"></svg>
+		<div class="keys" id="same" role="group" aria-label="Size of the letters"><button type="button" data-same="" aria-pressed="false">Each as large as it fits</button><button type="button" data-same="yes" aria-pressed="true">All the same</button></div>
+		<pre>words = ["Salt", "Black pepper", "Bay leaves"];
+size = min([for (word = words)
+    text_box_fit(word, [40, 12]).size]);
+
+for (i = [0:2]) translate([0, i * 15])
+    text_box(words[i], [40, 12], max_size = size);</pre>
+	</section>
+	<section class="wide">
+		<h2>text_box(text, box, …)</h2>
+		<p>Draws the text inside the box that goes from <code>[0, 0]</code> to <code>box</code>. The result is flat, like that of <code>text()</code>.</p>
+		<table>
+			<thead><tr><th scope="col">Parameter</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+			<tbody>
+			<tr><th scope="row"><code>text</code></th><td></td><td>The words. <code>"\n"</code> always starts a new line, <code>"\n\n"</code> leaves one empty.</td></tr>
+			<tr><th scope="row"><code>box</code></th><td></td><td><code>[width, height]</code></td></tr>
+			<tr><th scope="row"><code>font</code></th><td>OpenSCAD’s own</td><td>As in <code>text()</code>. Name one, or the same file can look different on another computer.</td></tr>
+			<tr><th scope="row"><code>max_size</code></th><td>none</td><td>No letters larger than this, so that short words don’t get huge.</td></tr>
+			<tr><th scope="row"><code>max_lines</code></th><td>none</td><td>No more lines than this, unless the <code>"\n"</code> in the text ask for more.</td></tr>
+			<tr><th scope="row"><code>halign</code></th><td><code>"center"</code></td><td><code>"left"</code>, <code>"center"</code> or <code>"right"</code></td></tr>
+			<tr><th scope="row"><code>valign</code></th><td><code>"center"</code></td><td><code>"top"</code>, <code>"center"</code> or <code>"bottom"</code></td></tr>
+			<tr><th scope="row"><code>line_spacing</code></th><td><code>1</code></td><td>1 is the distance the font asks for.</td></tr>
+			<tr><th scope="row"><code>center</code></th><td><code>false</code></td><td><code>true</code> puts the middle of the box on <code>[0, 0]</code>.</td></tr>
+			<tr><th scope="row"><code>spacing</code>, <code>language</code>, <code>script</code></th><td></td><td>As in <code>text()</code>.</td></tr>
+			<tr><th scope="row"><code>direction</code></th><td>from the text</td><td><code>"ltr"</code> or <code>"rtl"</code>. Text from top to bottom isn’t supported.</td></tr>
+			</tbody>
+		</table>
+	</section>
+	<section>
+		<h2>text_box_fit(text, box, …)</h2>
+		<p>Takes the same parameters, without <code>halign</code>, <code>valign</code> and <code>center</code>, and answers with what would be drawn.</p>
+		<pre>fit = text_box_fit("Do not feed the printer after midnight",
+                   [80, 30]);
+echo(fit.size);    // 6.68
+echo(fit.lines);   // ["Do not feed", "the printer",
+                   //  "after midnight"]
+echo(fit.width, fit.height, fit.pitch);</pre>
+		<p><code>width</code> and <code>height</code> are the room the letters take, <code>pitch</code> is the step from line to line. The size here belongs to the regular Liberation Sans, the plate above uses the bold one.</p>
+	</section>
+	<section>
+		<h2>Where the lines break</h2>
+		<p>The library tries every width at which the lines would break differently and keeps the one with the largest letters. We compared it with all possible ways to break 10 texts in 6 boxes and 2 fonts: it found the largest letters in 115 of 120 cases. In the other 5 they are up to 6 percent smaller, because the largest would need lines like “Do / not feed the printer / after midnight”.</p>
+		<p>A word is never cut by itself, so a long one sets the size for all. <code>"\u200B"</code> marks a place where it may break: <code>"Donaudampf\u200Bschifffahrt"</code>. No hyphen is added. Chinese and Japanese lines can end after each sign, but none begins with a full stop or a closing bracket.</p>
+	</section>
+	<section>
+		<h2>Centered for the eye</h2>
+		<p>The box is filled by the letters themselves. Room above an “a”, or below a word without a “g”, doesn’t count. That’s why “gyp” and “Toronto” both sit in the middle.</p>
+	</section>
+	<section>
+		<h2>How far to trust it</h2>
+		<p>GitHub runs OpenSCAD 2026.11-RC1 on each change: the outlines of 162 drawn texts have to stay inside their box and touch it. We haven’t printed a plate with it yet, so look at the size of small letters before you print.</p>
+		<p>The plate on this page is drawn by your browser, which follows the same rules. In 252 texts its letters were at most 1 percent off from OpenSCAD’s, so now and then a word lands on another line.</p>
+	</section>
+	<section class="wide by">
+		<p>Made by the team of <a href="https://imagera.ai">Imagera</a>, an AI studio for pictures and films. The library has nothing to do with it and needs no account. We wrote it with AI assistance (Claude Code). It’s free under the <a href="https://github.com/alexadams6ix/openscad-text-box/blob/main/LICENSE">MIT license</a>. The letters on this page are Liberation Sans Bold by Google and Red Hat, unchanged, under the <a href="fonts/OFL.txt">SIL Open Font License</a>. Something wrong? <a href="https://github.com/alexadams6ix/openscad-text-box/issues">Open an issue</a>.</p>
+	</section>
+</div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

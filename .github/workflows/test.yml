@@ -27,3 +27,7 @@ jobs:
           unzip -q "$FILE" -d "$RUNNER_TEMP/openscad"
           sudo apt-get install -y -q fonts-liberation
       - run: node tests/run.mjs "$RUNNER_TEMP/openscad/openscad.js" /usr/share/fonts/truetype/liberation
+      - name: The page in docs/ gives the same sizes
+        run: |
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/chrome" puppeteer-core
+          PUPPETEER_FROM="$RUNNER_TEMP/chrome/package.json" node docs/test/compare.mjs "$RUNNER_TEMP/openscad/openscad.js" /usr/share/fonts/truetype/liberation /usr/bin/google-chrome
