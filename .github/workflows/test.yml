@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FILE: OpenSCAD-2026.11-RC1-WebAssembly-node-module.zip
+  SHA256: fc434c08a2498ff6d1b2560c21ee1e0352e2a6d7e6779b0da4e0b0125d337f39
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: OpenSCAD and its fonts
+        run: |
+          curl -fsSLO "https://github.com/openscad/openscad/releases/download/openscad-2026.11-RC1/$FILE"
+          echo "$SHA256  $FILE" | sha256sum -c
+          unzip -q "$FILE" -d "$RUNNER_TEMP/openscad"
+          sudo apt-get install -y -q fonts-liberation
+      - run: node tests/run.mjs "$RUNNER_TEMP/openscad/openscad.js" /usr/share/fonts/truetype/liberation
