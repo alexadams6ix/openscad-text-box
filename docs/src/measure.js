@@ -2,11 +2,13 @@
 export const EM = 100 / 72;
 /** From line to line in Liberation Sans, as its file says. A canvas doesn't tell. */
 export const PITCH = (2355 / 2048) * EM;
-const AT = 1000;
+// Chrome on Linux measures letters above 256 pixels in a small size and enlarges the answer, which is 2 percent off.
+const AT = 250;
 
 export function measurer(family, weight) {
   const pen = document.createElement('canvas').getContext('2d');
   const known = new Map();
+  pen.textRendering = 'geometricPrecision';
   const scale = EM / AT;
   return (line) => {
     if (!known.has(line)) {
