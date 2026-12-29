@@ -9,6 +9,8 @@ linear_extrude(1)
     text_box("Do not feed the printer after midnight", [80, 30]);
 ```
 
+![Four yellow plates with green letters: each text fills its plate, in two to four lines](examples/plates.png)
+
 It needs OpenSCAD 2026.11 or newer. Older editions have no `textmetrics()`, the function that says how large a text will be.
 
 ## Install
@@ -55,9 +57,9 @@ size = min([for (word = words) text_box_fit(word, [40, 12]).size]);
 for (i = [0:2]) translate([0, i * 15]) text_box(words[i], [40, 12], max_size = size);
 ```
 
-## Example
+## Examples
 
-[examples/label.scad](examples/label.scad) is a plate with raised or cut letters. Open it in OpenSCAD and change the words and measures in the Customizer.
+[examples/plates.scad](examples/plates.scad) draws the picture above. [examples/label.scad](examples/label.scad) is a plate with raised or cut letters. Open it in OpenSCAD and change the words and measures in the Customizer.
 
 ## Good to know
 
